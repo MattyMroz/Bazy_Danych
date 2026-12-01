@@ -57,7 +57,7 @@ Labów front-endu i back-endu nie było: tę część robimy od zera.
 
 ## 4. Środowisko i pułapki
 
-- Na tym komputerze: `C:\BigData\jdk21` (Java 21.0.13), `C:\BigData\venv` (PySpark 4.3.0), `C:\BigData\winutils`. Java **nie jest w PATH**. Kafki lokalnie nie ma (`C:\kafka4.4` nie istnieje). Jest Docker 29.8 (20 rdzeni, 16 GB).
+- Projekt działa w Dockerze; lokalną instalację z labów (`C:\BigData`: Java 21, PySpark 4.3.0, winutils) przeniosłem 1.12.2026 do Kosza. Lab 4 i Lab 6 uruchomione lokalnie by jej potrzebowały.
 - Kafka 4.x wymaga Javy 17+ i działa w trybie KRaft (`Lab5/KafkaSetUp.txt:65-112`).
 - Pakiet Kafki dla Sparka musi mieć wersję Sparka i Scalę 2.13: `org.apache.spark:spark-sql-kafka-0-10_2.13:<spark.version>`. Wersje z PDF prowadzącego (`_2.12:3.2.0`) nie działają ze Sparkiem 4.
 - „MLlib error” (`Lab6/BigData_MLLib_error.pdf`): `No module named 'distutils'` na Pythonie 3.12+, naprawa: `setuptools` w zależnościach.
