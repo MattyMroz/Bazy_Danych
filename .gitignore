@@ -299,7 +299,8 @@ logs/
 BIGDATA/Lab4/data/
 BIGDATA/Lab4/out/
 
-# Big Data project: clones of reference repositories (own git history each)
+# Big Data project: clones of the code repository and reference repositories (own git history each)
+BIGDATA/PROJEKT/ai4i-bigdata/
 BIGDATA/PROJEKT/ref/
 
 # ── Re-includes ───────────────────────────────────────────────────────────────
@@ -389,6 +390,7 @@ BIGDATA/PROJEKT/ref/
 # ── Project overrides — ignores that must beat the re-includes above ──────────
 BIGDATA/Lab4/data/
 BIGDATA/Lab4/out/
+BIGDATA/PROJEKT/ai4i-bigdata/
 BIGDATA/PROJEKT/ref/
 # docs/session-logs/
 # public/uploads/

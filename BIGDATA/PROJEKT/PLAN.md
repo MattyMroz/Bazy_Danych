@@ -1,7 +1,9 @@
 # Projekt Big Data: plan wykonania (wersja prosta)
 
 Pojęcia, mapa materiałów i opis danych: [NOTATKI.md](NOTATKI.md). Wymagania: [projekt.txt](projekt.txt).
-Kod: prywatne repozytorium https://github.com/MattyMroz/ai4i-bigdata (Jakub `kubamaz` zaproszony z prawem zapisu).
+Kod: prywatne repozytorium https://github.com/MattyMroz/ai4i-bigdata (Jakub `kubamaz` zaproszony z prawem zapisu), sklonowane tutaj jako `ai4i-bigdata/` (ignorowane przez `Bazy_Danych`).
+
+Rozdział repozytoriów: do `ai4i-bigdata` idzie tylko gotowy kod do oceny, jego README i sprawozdanie. Plan, notatki i wszystko robocze zostaje tutaj, w `Bazy_Danych`.
 Obrona: na zajęciach za tydzień (ok. 9.12.2026), bo na Teamsach później realnie najwyżej 4.
 
 Zasada: najprościej, jak się da. Mało plików, kod po kolei od góry do dołu, komentarze po polsku, zero „architektury”. Plik pisany do słuchania: bez tabel i rysunków.
@@ -41,7 +43,27 @@ Zostaje, w małej wersji, bo mało kosztuje, a dużo daje. Nie jest osobnym prog
 
 Generatora milionów wierszy do pokazania skali nie robimy. Prowadzący go nie wymaga, a do uzasadnienia Sparka wystarczy strumień.
 
-## 4. Pliki w repozytorium
+## 4. Scenariusze użycia, czyli nasze „procedury”
+
+To ten sam pomysł co w projekcie z Oracle: każda czynność, którą da się zrobić w systemie, ma swój gotowy kod i swoje wywołanie. Tam były to procedury w pakietach, tutaj są to adresy back-endu (każdy ma też przycisk na stronie) i kilka komend. Nikt nie wpisuje niczego ręcznie do Kafki ani do Sparka. W sprawozdaniu każdy scenariusz ma ten sam układ: co chcemy zrobić, jak to wywołać, co powinno wyjść i co faktycznie wyszło.
+
+Scenariusze:
+
+- **Uruchom system**: komenda `docker compose up`. Powinny wstać Kafka, Spark, back-end i strona.
+- **Przygotuj dane i wytrenuj model**: komenda uruchamiająca `train.py`. Powinien powstać plik Parquet, porównanie trzech modeli i zapisany najlepszy model.
+- **Włącz czujnik**: przycisk „Start” albo wywołanie startu czujnika z wyborem trybu, czyli odtwarzanie pliku albo generator. Na stronie powinny zacząć płynąć odczyty.
+- **Zatrzymaj czujnik**: przycisk „Stop”. Odczyty przestają płynąć.
+- **Wyślij odczyt ręcznie**: formularz na stronie. Wynik modelu dla tego odczytu powinien pojawić się po kilku sekundach.
+- **Wywołaj awarię wybranego rodzaju**: przyciski „przegrzanie”, „moc” i „przeciążenie”. Generator tworzy odczyt, który spełnia regułę tej awarii, a na stronie powinien pojawić się alert z właściwym powodem.
+- **Zobacz alerty i podsumowanie z ostatniej minuty**: strona główna, dane z back-endu.
+- **Zobacz wyniki modeli**: zakładka z porównaniem modeli z treningu.
+- **Wyślij błędny odczyt**: na przykład ujemne obroty. Back-end powinien go odrzucić z komunikatem po polsku, zamiast wpuścić śmieci do Kafki.
+
+**Dlaczego wiemy, że to działa.** Każdy scenariusz z oczekiwanym wynikiem to jednocześnie sprawdzenie. Część z nich robimy automatycznie: kilka testów sprawdza, że generator tworzy awarie zgodne z regułami i że back-end odrzuca błędne odczyty, a jeden skrypt przechodzi scenariusz „wywołaj awarię” od początku do końca i sprawdza, że alert przyszedł. Na obronie możemy go uruchomić przy prowadzącym.
+
+**Zasada, która pilnuje rozmiaru kodu:** piszemy tylko kod, który ma swój scenariusz. Jeśli czegoś nie umiemy pokazać jako scenariusza, nie piszemy tego, bo nie obronimy.
+
+## 5. Pliki w repozytorium
 
 - `README.md`: po polsku, co to jest i jak uruchomić w trzech komendach.
 - `compose.yaml`: lista kontenerów, czyli Kafka, Jupyter, stream, producer i app.
@@ -56,7 +78,7 @@ Generatora milionów wierszy do pokazania skali nie robimy. Prowadzący go nie w
 - `static/index.html`: strona, czyli HTML, styl i skrypt w jednym pliku.
 - `docs/`: sprawozdanie w Wordzie, jego PDF i slajdy.
 
-## 5. Kolejność pracy
+## 6. Kolejność pracy
 
 Krok pierwszy: Docker i Kafka. Gotowe, gdy wiadomość testowa przejdzie przez topic.
 
@@ -72,13 +94,19 @@ Krok szósty: próba na laptopie od zera.
 
 O czasie: kod pisze agent, więc kroki od pierwszego do czwartego to jedna albo dwie sesje pracy, a sprawozdanie i slajdy kolejna. Najwięcej czasu zajmie nam co innego: uruchomienie i sprawdzenie, czy działa, przeczytanie kodu tak, żeby umieć go obronić, i poprawki w sprawozdaniu. Ryzyko jest jedno: połączenie Sparka z Kafką może wymagać kilku podejść, zanim wersje pakietów się zgrają.
 
-## 6. Konta i narzędzia
+## 7. Sprawozdanie
+
+Układ idzie za wymaganiami z `projekt.txt`, rozdział na każdy punkt: cel i tezy, dobór i opis danych, ekstrakcja i analiza, uczenie modelu, strumień przez Kafkę, scenariusze użycia, wnioski dla decyzji, źródła.
+
+Dane opisujemy bardzo dokładnie, bo to osobne wymaganie: skąd są i kto je zrobił, licencja, czym są dane syntetyczne i dlaczego wtórne, każda kolumna z jednostką, zakresem i rolą, rodzaje awarii z regułami i sprawdzeniem na danych, anomalie w etykietach, które kolumny wyrzucamy i dlaczego, oraz jak jednorazowy plik zamieniamy w strumień. Materiał do tego rozdziału jest już w [NOTATKI.md](NOTATKI.md), w części o zbiorze danych.
+
+## 8. Konta i narzędzia
 
 - GitHub: repozytorium gotowe, Jakub zaproszony.
 - Docker Desktop: jest na komputerze; na laptopie i u Jakuba trzeba go zainstalować. Nic więcej: Java, Spark i Kafka siedzą w kontenerach.
 - Konta Spark nie ma: Spark to biblioteka. Databricks, Azure i Colab nie są potrzebne.
 - Edytor: VS Code (wymaganie wymienia PyCharm, ale to zwykły projekt Pythona, otwiera go każde IDE).
 
-## 7. Oddanie
+## 9. Oddanie
 
 - Obrona na zajęciach za tydzień; oddajemy sprawozdanie i link do repozytorium w Moodle (link w [projekt.txt](projekt.txt)).
