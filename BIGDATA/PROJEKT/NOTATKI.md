@@ -3,7 +3,7 @@
 Temat: predykcja awarii frezarek na zbiorze AI4I 2020 (Grupa 4: Mateusz Mróz, Jakub Wójcik).
 Wymagania prowadzącego: [projekt.txt](projekt.txt). Plan wykonania: [PLAN.md](PLAN.md).
 
-Ścieżki są względne do `BIGDATA/`. `N.md:x` to linia x w `Wykład/Notatki_BigData.md`.
+Ścieżki są względne do `BIGDATA/`. `N.md:x` to linia x w `Wykład/Notatki_BigData.md`. Plik pisany do słuchania: bez tabel i rysunków.
 
 ## 1. O co chodzi w projekcie (w 5 zdaniach)
 
@@ -15,45 +15,45 @@ Wymagania prowadzącego: [projekt.txt](projekt.txt). Plan wykonania: [PLAN.md](P
 
 ## 2. Pojęcia (do sprawozdania i obrony)
 
-| Pojęcie | Jednym zdaniem | Gdzie w materiałach |
-|---|---|---|
-| Hadoop | Platforma do rozproszonego przechowywania i przetwarzania dużych danych na klastrze zwykłych maszyn | `N.md:254-278` (Wykład_1 s. 39-42) |
-| HDFS | Rozproszony system plików: bloki po 128 MB, 3 repliki na DataNode'ach, metadane trzyma NameNode | `N.md:362-416` (Wykład_1 s. 72-86), komendy: `Lab1/Lab01.txt:57-101` |
-| YARN | Zarządca zasobów klastra (CPU, RAM) dla różnych silników | `N.md:286-298` |
-| MapReduce | Przetwarzanie wsadowe Map → Reduce z zapisem wyników pośrednich na dysk, stąd wolniejsze niż Spark | `N.md:291`, `Wykład/Sciaga.md:13` |
-| Spark | Silnik obliczeń rozproszonych w pamięci: Core (RDD), SQL (DataFrame), Streaming, MLlib, GraphX | `N.md:36` |
-| RDD | Niezmienny, rozproszony zbiór obiektów w partycjach, odtwarzany z historii przekształceń (lineage) | `Lab2/Spark_TRANSFORMATIONS AND ACTIONS.pdf` s. 4, `N.md:1381-1394` |
-| DataFrame | Rozproszona tabela ze schematem; zapytania optymalizuje Catalyst; na nim pracuje MLlib | `N.md:1387-1400` |
-| Transformacja / akcja | Transformacja (`filter`, `select`) tylko dopisuje krok do planu, akcja (`count`, `write`) uruchamia liczenie | `Spark_TRANSFORMATIONS AND ACTIONS.pdf` s. 6+, `N.md:1605` |
-| Lazy evaluation, DAG | Spark zbiera transformacje w graf (DAG) i liczy go dopiero przy akcji, optymalizując całość | `Lab2/Colab_and_PySpark.ipynb` [9]; DAG przy Tez: `N.md:1216-1228` |
-| Kafka | Rozproszony system publish/subscribe, który trwale przechowuje strumień zdarzeń | `N.md:3094-3106` (Wykład_4 s. 6-7) |
-| Broker | Jeden serwer Kafki; kilka tworzy klaster | `N.md:3069`, `:3122-3132` |
-| Topic | Nazwany kanał wiadomości jednego rodzaju | `N.md:3064-3074` |
-| Partycja | Uporządkowany log dopisywany na końcu, część topicu; daje równoległość | `N.md:3053-3062`, `:3108-3120` |
-| Producer / consumer | Producent publikuje do topicu, konsument go subskrybuje i czyta od swojej pozycji | `N.md:3021-3036`, kod `N.md:3437-3485` |
-| Offset | Numer pozycji w partycji, w której konsument skończył czytać | `N.md:3087-3092` |
-| ZooKeeper / KRaft | Wykład opisuje ZooKeepera; Kafka 4.x działa bez niego, w trybie KRaft | `N.md:3076-3085`, `Lab5/Lab3_Kafka4.x.pdf` s. 3-5 |
-| Structured Streaming | Strumień jako tabela, do której ciągle dopisują się wiersze; mikropaczki, okna, watermark, checkpoint | `N.md:3156-3170`, `:3296-3424` |
-| Okno, watermark | Agregacja po czasie zdarzenia; watermark mówi, jak długo czekać na spóźnione dane | `Lab5/3_sliding_window.py`, `Lab5/5_watermark.py:1-22` |
-| Pipeline MLlib | Łańcuch etapów (Transformer, Estimator), np. StringIndexer → VectorAssembler → klasyfikator | `N.md:1736-1771`, `Lab6/ml_3.py:13-36` |
-| CrossValidator | Strojenie hiperparametrów walidacją krzyżową na siatce `ParamGridBuilder` | `Wykład/Wykład_2.pdf` s. 71, `N.md:2258-2333` |
+Każde pojęcie: najpierw wyjaśnienie, w nawiasie gdzie to jest w materiałach.
+
+- **Hadoop**: platforma do przechowywania i przetwarzania dużych danych na wielu zwykłych komputerach naraz. (`N.md:254-278`, Wykład 1, strony 39-42)
+- **HDFS**: system plików Hadoopa. Dzieli plik na bloki po 128 MB i trzyma każdy blok w trzech kopiach na różnych maszynach. Spis, gdzie co leży, prowadzi NameNode. (`N.md:362-416`, Wykład 1, strony 72-86; komendy w `Lab1/Lab01.txt:57-101`)
+- **YARN**: zarządca klastra, który rozdziela procesor i pamięć między programy. (`N.md:286-298`)
+- **MapReduce**: starszy sposób liczenia w dwóch fazach, map i reduce. Wyniki pośrednie zapisuje na dysk, dlatego jest wolniejszy od Sparka. (`N.md:291`, `Wykład/Sciaga.md:13`)
+- **Spark**: silnik, który liczy na wielu maszynach w pamięci. Ma części: Core, SQL, Streaming, MLlib i GraphX. (`N.md:36`)
+- **RDD**: podstawowa struktura Sparka, czyli rozproszony zbiór obiektów, którego nie da się zmienić. Zgubioną część Spark odtwarza z historii przekształceń. (`Lab2/Spark_TRANSFORMATIONS AND ACTIONS.pdf` strona 4, `N.md:1381-1394`)
+- **DataFrame**: rozproszona tabela z nazwanymi kolumnami. Na niej pracuje MLlib i na niej piszemy cały projekt. (`N.md:1387-1400`)
+- **Transformacja i akcja**: transformacja, na przykład filter albo select, tylko dopisuje krok do planu. Akcja, na przykład count albo write, dopiero uruchamia liczenie. (`Spark_TRANSFORMATIONS AND ACTIONS.pdf` od strony 6, `N.md:1605`)
+- **Leniwe wykonanie i DAG**: Spark zbiera wszystkie kroki w graf i liczy go dopiero przy akcji, więc może całość zoptymalizować. (`Lab2/Colab_and_PySpark.ipynb` komórka 9; DAG przy Tez w `N.md:1216-1228`)
+- **Kafka**: system, który przyjmuje wiadomości od nadawców i trzyma je dla odbiorców, jak poczta. (`N.md:3094-3106`, Wykład 4, strony 6-7)
+- **Broker**: jeden serwer Kafki. Kilka brokerów to klaster. (`N.md:3069`, `N.md:3122-3132`)
+- **Topic**: nazwana skrzynka na wiadomości jednego rodzaju, u nas „odczyty” i „predykcje”. (`N.md:3064-3074`)
+- **Partycja**: kawałek topicu. Wiadomości dopisują się w nim na końcu, a kilka partycji pozwala czytać równolegle. (`N.md:3053-3062`, `N.md:3108-3120`)
+- **Producent i konsument**: producent wysyła do topicu, konsument z niego czyta. Nie muszą o sobie nic wiedzieć. (`N.md:3021-3036`, kod w `N.md:3437-3485`)
+- **Offset**: numer miejsca w partycji, do którego konsument już doczytał. Po awarii czyta od tego miejsca dalej. (`N.md:3087-3092`)
+- **ZooKeeper i KRaft**: wykład opisuje ZooKeepera, ale Kafka 4 już go nie potrzebuje i działa w trybie KRaft. (`N.md:3076-3085`, `Lab5/Lab3_Kafka4.x.pdf` strony 3-5)
+- **Structured Streaming**: Spark traktuje strumień jak tabelę, do której ciągle dochodzą wiersze, i liczy ją małymi paczkami. (`N.md:3156-3170`, `N.md:3296-3424`)
+- **Okno i watermark**: okno to podsumowanie z kawałka czasu, na przykład z ostatniej minuty. Watermark mówi, jak długo czekać na spóźnione wiadomości. (`Lab5/3_sliding_window.py`, `Lab5/5_watermark.py:1-22`)
+- **Pipeline w MLlib**: łańcuch kroków od surowych kolumn do predykcji, na przykład zamiana tekstu na liczby, sklejenie cech w wektor i klasyfikator. (`N.md:1736-1771`, `Lab6/ml_3.py:13-36`)
+- **CrossValidator**: dobiera ustawienia modelu, sprawdzając je kilka razy na różnych kawałkach danych. (`Wykład/Wykład_2.pdf` strona 71, `N.md:2258-2333`)
 
 Do powtórki przed obroną: `quiz/index.html` (251 pytań, moduł „Kafka i Spark Streaming” ma 78), `Wykład/Test_BigData_1.md` (40 pytań z kluczem).
 Uwaga: cudzy tutorial w `Lab2/Colab_and_PySpark.ipynb` [9] myli się w dwóch miejscach: GraphX to obliczenia na grafach, nie wizualizacja, a PySpark nie zamienia kodu na MapReduce.
 
 ## 3. Co już jest z labów i co z tego bierzemy
 
-| Lab | Temat | Stan | Co bierzemy do projektu |
-|---|---|---|---|
-| 1 | HDFS na sandboxie | komendy zrobione | tylko teoria HDFS |
-| 2 | Spark w Colab, DataFrame, SQL | zrobiony | okna `row_number` [227], Spark SQL |
-| 3 | Spark + MongoDB + PostgreSQL | zrobiony, jest raport | zapis JDBC [11], `spark.jars.packages` w builderze [4] |
-| 4 | Spark lokalnie, ETL, Parquet/ORC | zrobiony, oddany | **cały wzór ETL**: czyszczenie [29], `partitionBy` + Parquet [42], ORC [43], porównanie rozmiarów [44], wykresy [18] |
-| 5 | Kafka 4.x + Structured Streaming | kod kompletny, brak dowodu uruchomienia | **odczyt Kafki** `_common.py:5-30`, **okna** `3_`, `4_`, `5_`, **zapis do topicu** `6_srednia_do_topicSR.py:15-29` |
-| 6 | MLlib + Kafka (litery) | kod kompletny | **szkielet całego toru**: trening i zapis `ml_3.py`, metryki `ml_4.py`, producent `ml_5.py:12-28`, predykcja w strumieniu `ml_6.py:14-46`, schemat w osobnym module `letter_schema.py` |
-| 7 | ALS, rekomendacje | kod kompletny | nic (inny typ zadania) |
+Wszystkie laby są zrobione. Po kolei, co z nich bierzemy:
 
-Labów front-endu i back-endu nie było: tę część robimy od zera.
+- **Lab 1**, HDFS na sandboxie: tylko teoria HDFS do sprawozdania.
+- **Lab 2**, Spark w Colabie, DataFrame i SQL: przykłady zapytań w Spark SQL.
+- **Lab 3**, Spark z MongoDB i PostgreSQL w Dockerze: dowód, że Dockera już używaliście, i sposób dociągania pakietów do Sparka (notatnik `lab3_wykonany.ipynb`, komórka 4).
+- **Lab 4**, Spark lokalnie, ETL do Parquet i ORC: cały wzór przygotowania danych. Czyszczenie w komórce 29, zapis Parquet w komórce 42, ORC w 43, porównanie rozmiarów w 44, wykres w 18 (notatnik `lab4_spark_lokalny.ipynb`).
+- **Lab 5**, Kafka i Spark Streaming: czytanie z Kafki (`_common.py`, linie 5-30), okna czasowe (`3_sliding_window.py`, `4_tumbling_window.py`, `5_watermark.py`) i wysyłanie wyniku do drugiego topicu (`6_srednia_do_topicSR.py`, linie 15-29).
+- **Lab 6**, MLlib i Kafka na literach: najważniejszy, bo to szkielet całego projektu. Trening i zapis modelu (`ml_3.py`), miary jakości (`ml_4.py`), producent Kafki (`ml_5.py`, linie 12-28), model na strumieniu (`ml_6.py`, linie 14-46).
+- **Lab 7**, rekomendacje ALS: nic, to inny rodzaj zadania.
+
+Back-endu i front-endu nie było na żadnym labie, więc tę część piszemy od zera.
 
 ## 4. Środowisko i pułapki
 
@@ -73,30 +73,28 @@ Labów front-endu i back-endu nie było: tę część robimy od zera.
 
 **Charakter (wymaganie 2b):** dane **syntetyczne**, czyli wtórne, wygenerowane tak, żeby odwzorować prawdziwe frezowanie. Rejestracja jednorazowa (10 000 punktów pomiarowych), bez znacznika czasu. W projekcie zamieniamy ją w strumień: symulator odtwarza wiersze przez Kafkę jak ciągłą rejestrację zdarzeń.
 
-**Struktura:** CSV, 10 000 wierszy, 14 kolumn, 0 braków, 0 duplikatów.
+**Struktura:** plik CSV, 10 000 wierszy, 14 kolumn, bez braków i bez duplikatów.
 
-| Kolumna | Typ | Rola | Zakres / wartości |
-|---|---|---|---|
-| UDI | int | identyfikator wiersza | 1-10000, **nie jest cechą** |
-| Product ID | tekst | identyfikator produktu (litera = typ) | 10 000 unikalnych, **nie jest cechą** |
-| Type | kategoria | jakość produktu | L 6000 (60%), M 2997 (30%), H 1003 (10%) |
-| Air temperature [K] | float | cecha | 295,3-304,5, średnia 300,0 |
-| Process temperature [K] | float | cecha | 305,7-313,8, średnia 310,0 |
-| Rotational speed [rpm] | int | cecha | 1168-2886, średnia 1539 |
-| Torque [Nm] | float | cecha | 3,8-76,6, średnia 40,0 |
-| Tool wear [min] | int | cecha | 0-253, średnia 108 |
-| Machine failure | 0/1 | **etykieta** | 339 awarii = **3,39%** |
-| TWF, HDF, PWF, OSF, RNF | 0/1 | rodzaj awarii | 46, 115, 95, 98, 19; **wyciek etykiety, nie są cechami** |
+Kolumny po kolei:
 
-**Rodzaje awarii i reguły generowania** (z opisu UCI; HDF, PWF i OSF sprawdzone na danych, zgodność 100%):
+- **UDI**: numer wiersza od 1 do 10 000. Nie jest cechą.
+- **Product ID**: identyfikator produktu, każdy inny. Nie jest cechą; jego pierwsza litera to typ.
+- **Type**: jakość produktu. L, czyli niska, to 6000 wierszy, M, czyli średnia, 2997, a H, czyli wysoka, 1003.
+- **Air temperature**: temperatura powietrza w kelwinach, od 295,3 do 304,5, średnio 300.
+- **Process temperature**: temperatura procesu w kelwinach, od 305,7 do 313,8, średnio 310.
+- **Rotational speed**: obroty na minutę, od 1168 do 2886, średnio 1539.
+- **Torque**: moment obrotowy w niutonometrach, od 3,8 do 76,6, średnio 40.
+- **Tool wear**: ile minut pracuje narzędzie, od 0 do 253, średnio 108.
+- **Machine failure**: to przewidujemy. 1 to awaria, 0 to brak. Awarii jest 339, czyli 3,39 procent.
+- **TWF, HDF, PWF, OSF, RNF**: pięć kolumn z rodzajem awarii. Nie mogą być cechami, bo zdradzają odpowiedź: jeśli któraś ma jedynkę, to wiadomo, że była awaria.
 
-| Rodzaj | Reguła | Sprawdzenie na danych |
-|---|---|---|
-| TWF, zużycie narzędzia | narzędzie wymieniane albo psuje się w losowym momencie przy zużyciu 200-240 min | 43 z 46 w oknie 200-240 (zakres 198-253) |
-| HDF, odprowadzanie ciepła | różnica temperatur procesu i powietrza < 8,6 K **i** obroty < 1380 rpm | 115/115 |
-| PWF, moc | moc = moment × prędkość kątowa < 3500 W albo > 9000 W | 95/95 |
-| OSF, przeciążenie | zużycie × moment > 11 000 (L), 12 000 (M), 13 000 (H) min·Nm | 98/98 |
-| RNF, losowa | 0,1% szansy niezależnie od parametrów | nieprzewidywalna z definicji |
+**Rodzaje awarii i reguły, według których autor je wygenerował.** Reguły pochodzą z opisu zbioru na UCI. Trzy z nich sprawdziłem na danych i zgadzają się co do wiersza.
+
+- **TWF, zużycie narzędzia**: narzędzie psuje się albo jest wymieniane w losowym momencie, gdy przepracowało od 200 do 240 minut. Takich awarii jest 46, z czego 43 mieszczą się w tym przedziale.
+- **HDF, przegrzanie**: awaria, gdy różnica temperatury procesu i powietrza jest mniejsza niż 8,6 kelwina i jednocześnie obroty są poniżej 1380. Takich awarii jest 115 i wszystkie spełniają regułę.
+- **PWF, moc**: awaria, gdy moc, czyli moment razy prędkość kątowa, jest poniżej 3500 albo powyżej 9000 watów. 95 awarii, wszystkie spełniają regułę.
+- **OSF, przeciążenie**: awaria, gdy zużycie narzędzia razy moment przekracza 11 000 dla typu L, 12 000 dla M i 13 000 dla H. 98 awarii, wszystkie spełniają regułę.
+- **RNF, awaria losowa**: zdarza się z szansą jedna dziesiąta procenta, niezależnie od czegokolwiek. Tego nie da się przewidzieć.
 
 **Anomalie etykiet (do opisu w sprawozdaniu):** 9 awarii bez żadnego rodzaju, 18 wierszy z RNF=1 i `Machine failure`=0 (szum etykiet), 24 wiersze z kilkoma rodzajami naraz.
 
@@ -106,7 +104,7 @@ Labów front-endu i back-endu nie było: tę część robimy od zera.
 - Korelacja z awarią: moment 0,19, zużycie × moment 0,19, moc 0,18, zużycie 0,11, różnica temperatur -0,11.
 - Wniosek: trzy z pięciu rodzajów awarii to **progi na cechach pochodnych** (różnica temperatur, moc, zużycie × moment). Model drzewiasty na tych cechach powinien wykryć prawie wszystkie awarie HDF, PWF i OSF; granicę wyznaczają TWF (częściowo losowe) i RNF (całkiem losowe).
 
-**Ograniczenie, które trzeba nazwać:** 10 000 wierszy (0,5 MB) to nie są duże dane. Uzasadnienie użycia Sparka: strumień z Kafki (dane napływają bez końca) i generator, który z tych samych reguł tworzy dowolnie duży zbiór (patrz [PLAN.md](PLAN.md)).
+**Ograniczenie, które trzeba nazwać:** 10 000 wierszy (0,5 MB) to nie są duże dane. Uzasadnienie użycia Sparka: strumień z Kafki, w którym dane napływają bez końca, i mały generator, który z tych samych reguł tworzy nowe odczyty (patrz [PLAN.md](PLAN.md)).
 
 ## 6. Wzorce z moich wcześniejszych projektów
 
@@ -122,8 +120,8 @@ Klon repozytorium ML leży w `PROJEKT/ref/ML/` (ignorowany przez gita, aktualiza
 - interpretacja: ważność cech, SHAP, wyjaśnienie dziedzinowe (`Lab02...md:139-176`);
 - dryft w strumieniu: metryki w oknach czasu (`Lab14...md:284-295`).
 
-Notebook wzorcowy: `ref/ML/PROJEKT/notebooks/mateusz_mroz_uci_dermatology.ipynb` (41 komórek: opis zmiennych → EDA z wnioskami → podział → baseline → porównanie → strojenie → test → interpretacja → literatura → wnioski → zapis wyników do CSV). Raport wzorcowy: `ref/ML/PROJEKT/raportv2.md` (Streszczenie, Materiały i metody, Wyniki, Dyskusja z ograniczeniami, Wnioski, Bibliografia).
+Notebook wzorcowy: `ref/ML/PROJEKT/notebooks/mateusz_mroz_uci_dermatology.ipynb`. Ma 41 komórek w kolejności: opis zmiennych, analiza z wnioskami, podział danych, model bazowy, porównanie modeli, strojenie, test, interpretacja, literatura, wnioski i zapis wyników do CSV. Raport wzorcowy: `ref/ML/PROJEKT/raportv2.md` (Streszczenie, Materiały i metody, Wyniki, Dyskusja z ograniczeniami, Wnioski, Bibliografia).
 
-**Wygląd sprawozdania:** `ROBD_ORACLE/Projekt_v8/Raport_MusicSchoolDB.tex` (pdfLaTeX, `article` 12pt, `babel polish`, marginesy 2,5 cm, strona tytułowa w liniach 24-45, każda sekcja od `\newpage`, scenariusze użycia jako wywołania API w sekcji 8). Wzór nie ma bibliografii ani podświetlania kodu: dopisujemy jedno i drugie.
+**Wygląd sprawozdania:** robimy w Wordzie. Układ bierzemy z `ROBD_ORACLE/Projekt_v8/Raport_MusicSchoolDB.pdf`: strona tytułowa z uczelnią, tytułem, przedmiotem i autorami, spis treści, każdy rozdział od nowej strony, scenariusze użycia opisane krok po kroku. Dopisujemy bibliografię, której tamten raport nie miał.
 
 **Lekcja z projektu RBZ na 4** (`RBZ/PROJEKT/food-wholesaler-distributed-db`): dane wpisane ręcznie (`INSERT`, 5 produktów), brak generatora i brak procedur dodawania rekordów. U nas: symulator strumienia, generator danych i dodawanie odczytów przez API oraz formularz.

@@ -4,7 +4,7 @@ Pojęcia, mapa materiałów i opis danych: [NOTATKI.md](NOTATKI.md). Wymagania: 
 Kod: prywatne repozytorium https://github.com/MattyMroz/ai4i-bigdata (Jakub `kubamaz` zaproszony z prawem zapisu).
 Obrona: na zajęciach za tydzień (ok. 9.12.2026), bo na Teamsach później realnie najwyżej 4.
 
-Zasada: najprościej, jak się da. Mało plików, kod po kolei od góry do dołu, komentarze po polsku, zero „architektury”.
+Zasada: najprościej, jak się da. Mało plików, kod po kolei od góry do dołu, komentarze po polsku, zero „architektury”. Plik pisany do słuchania: bez tabel i rysunków.
 
 ## 1. Cel i tezy (wymaganie 1)
 
@@ -17,60 +17,68 @@ Tezy:
 3. Las losowy wypada lepiej niż regresja logistyczna, bo awarie powstają przez przekroczenie progów.
 4. Produkty typu L psują się częściej niż M i H.
 
-## 2. Jak to działa
+## 2. Jak to działa, opowiedziane po kolei
 
-```text
-producer.py ──► Kafka (topic "odczyty") ──► stream.py (Spark + model) ──► Kafka (topic "predykcje") ──► app.py (FastAPI) ──► index.html
-                     ▲                                                                                        │
-                     └──────────────────────────── formularz „dodaj odczyt” na stronie ◄──────────────────────┘
-analiza.ipynb: EDA i wykresy        train.py: Spark czyta CSV → zapis Parquet → 3 modele MLlib → zapis najlepszego
-```
+Wyobraź sobie halę z frezarkami. Każda maszyna ma czujniki, które co chwilę mierzą pięć rzeczy: temperaturę powietrza, temperaturę procesu, obroty wrzeciona, moment obrotowy i to, ile minut pracuje już narzędzie. My nie mamy prawdziwej hali, więc udaje ją program `producer.py`. Co sekundę bierze jeden wiersz z pliku z danymi i wysyła go dalej, dokładnie tak, jak wysyłałby go czujnik.
 
-- `producer.py` co sekundę wysyła jeden wiersz z CSV do Kafki, jak czujnik frezarki.
-- `stream.py` czyta odczyty, liczy ryzyko awarii zapisanym modelem i odsyła wynik do drugiego topicu.
-- `app.py` czyta wyniki z Kafki i podaje je stronie; przyjmuje też odczyt wpisany ręcznie w formularzu.
-- `index.html` pokazuje ostatnie odczyty, alerty awarii i wyniki modeli.
+Odczyt trafia do Kafki. Kafka to taka poczta: przyjmuje wiadomości, układa je w kolejce i trzyma, dopóki ktoś ich nie odbierze. Kolejka nazywa się topic. Nasz pierwszy topic nazywa się „odczyty”.
 
-Generatora dużych danych nie robimy: prowadzący go nie wymaga, a ciągły strumień z `producer.py` plus formularz wystarczą do pokazania danych na żywo.
+Z topicu „odczyty” czyta Spark, czyli program `stream.py`. Spark bierze każdy nowy odczyt, dolicza trzy proste wielkości fizyczne (różnicę temperatur, moc i obciążenie narzędzia) i pokazuje to wszystko wcześniej wytrenowanemu modelowi. Model odpowiada, czy grozi awaria i z jakim prawdopodobieństwem. Spark odsyła tę odpowiedź do drugiego topicu Kafki, o nazwie „predykcje”. Przy okazji co minutę liczy podsumowanie, na przykład ile było alertów i jaki był średni moment obrotowy.
 
-## 3. Struktura repozytorium
+Z topicu „predykcje” czyta back-end, czyli program `app.py` napisany w FastAPI. Back-end to pośrednik między Kafką a przeglądarką. Każdą nową predykcję od razu przekazuje stronie.
 
-```text
-ai4i-bigdata/
-├── README.md          # po polsku: co to jest i jak uruchomić (3 komendy)
-├── compose.yaml       # Kafka + nasz obraz: jupyter, stream, producer, app
-├── Dockerfile         # Python + Java + PySpark (jeden obraz do wszystkiego)
-├── pyproject.toml     # zależności (uv)
-├── data/ai4i2020.csv
-├── analiza.ipynb      # EDA: rozkłady, korelacje, wykresy, wnioski
-├── train.py           # ETL do Parquet + trening i porównanie modeli + zapis modelu
-├── producer.py        # czujnik: wiersze CSV → Kafka
-├── stream.py          # Spark Streaming: Kafka → model → Kafka
-├── app.py             # FastAPI: wyniki z Kafki → strona, formularz → Kafka
-├── static/index.html  # strona (HTML + CSS + JS w jednym pliku)
-└── docs/              # sprawozdanie (Word → PDF) i slajdy HTML
-```
+Strona `index.html` to front-end. Pokazuje ostatnie odczyty, wykres na żywo i czerwone alerty, gdy model przewiduje awarię. Przy alercie pisze też, dlaczego: na przykład „za mała różnica temperatur przy niskich obrotach, czyli przegrzanie”. Na stronie jest formularz, w którym można wpisać własny odczyt, oraz przycisk „wyślij losową awarię”. Odczyt z formularza idzie przez back-end z powrotem do Kafki i przechodzi całą drogę jak każdy inny.
 
-## 4. Etapy i nakład pracy
+Model powstaje wcześniej, w programie `train.py`. Spark wczytuje tam plik CSV, czyści dane, zapisuje je w formacie Parquet, trenuje trzy modele (regresję logistyczną, drzewo decyzyjne i las losowy), porównuje je i zapisuje najlepszy na dysk. Ten zapisany model wczytuje potem `stream.py`.
 
-| Krok | Wynik | Jak sprawdzamy | Czas |
-|---|---|---|---|
-| 1. Docker + Kafka | `compose up` stawia Kafkę i nasz obraz | wiadomość testowa przechodzi przez topic | pół dnia |
-| 2. Analiza i modele | `analiza.ipynb`, `train.py`, zapisany model, wykresy | tabela wyników 3 modeli (F1 i recall awarii) | 1 dzień |
-| 3. Strumień | `producer.py`, `stream.py` | odczyt z awarią daje alert w topicu „predykcje” | 1 dzień |
-| 4. Strona | `app.py`, `index.html` | alerty pojawiają się na stronie na żywo | 1 dzień |
-| 5. Sprawozdanie + slajdy | Word → PDF, slajdy HTML | każde wymaganie z `projekt.txt` ma swój rozdział | 1-1,5 dnia |
-| 6. Próba | uruchomienie od zera na laptopie | demo działa bez internetu | 1-2 godziny |
+Obok jest notatnik `analiza.ipynb`. W nim oglądamy dane: ile jest awarii, jak wyglądają rozkłady, co z czym się wiąże. Stamtąd biorą się wykresy i wnioski do sprawozdania.
 
-Razem 4-5 dni, mieści się w tygodniu do obrony. Najtrudniejsze: połączenie Sparka z Kafką (wersje pakietów) i przeniesienie na laptop. Docker rozwiązuje oba, bo obraz jest ten sam na każdym komputerze.
+Wszystko uruchamia jedna komenda: `docker compose up`. Docker stawia Kafkę i nasze programy w kontenerach, więc na żadnym komputerze nie trzeba instalować Javy, Sparka ani Kafki.
 
-## 5. Konta i narzędzia
+## 3. Mały generator danych
+
+Zostaje, w małej wersji, bo mało kosztuje, a dużo daje. Nie jest osobnym programem, tylko drugim trybem `producer.py`. W pierwszym trybie producent odtwarza wiersze z pliku. W drugim losuje nowe odczyty z tych samych zakresów co w danych i sam wylicza, czy to awaria, według reguł z opisu zbioru. Dzięki temu strumień nigdy się nie kończy, przycisk „wyślij losową awarię” ma skąd brać dane, a na pytanie „skąd bierzecie nowe dane” mamy gotową odpowiedź. To też lekcja z projektu RBZ, który dostał czwórkę między innymi za brak generatora. Koszt to około 40 linii kodu.
+
+Generatora milionów wierszy do pokazania skali nie robimy. Prowadzący go nie wymaga, a do uzasadnienia Sparka wystarczy strumień.
+
+## 4. Pliki w repozytorium
+
+- `README.md`: po polsku, co to jest i jak uruchomić w trzech komendach.
+- `compose.yaml`: lista kontenerów, czyli Kafka, Jupyter, stream, producer i app.
+- `Dockerfile`: przepis na nasz obraz z Pythonem, Javą i PySparkiem, jeden do wszystkiego.
+- `pyproject.toml`: lista bibliotek dla uv.
+- `data/ai4i2020.csv`: dane.
+- `analiza.ipynb`: notatnik z analizą i wykresami.
+- `train.py`: przygotowanie danych, trening i porównanie modeli, zapis najlepszego.
+- `producer.py`: udawany czujnik, z plikiem albo z generatorem.
+- `stream.py`: Spark na strumieniu, czyli model na żywo.
+- `app.py`: back-end.
+- `static/index.html`: strona, czyli HTML, styl i skrypt w jednym pliku.
+- `docs/`: sprawozdanie w Wordzie, jego PDF i slajdy.
+
+## 5. Kolejność pracy
+
+Krok pierwszy: Docker i Kafka. Gotowe, gdy wiadomość testowa przejdzie przez topic.
+
+Krok drugi: notatnik z analizą i `train.py`. Gotowe, gdy mamy porównanie trzech modeli i zapisany najlepszy.
+
+Krok trzeci: `producer.py` z generatorem i `stream.py`. Gotowe, gdy odczyt z awarią daje alert w topicu „predykcje”.
+
+Krok czwarty: back-end i strona. Gotowe, gdy alerty pojawiają się na stronie na żywo, a formularz działa.
+
+Krok piąty: sprawozdanie w Wordzie i slajdy. Gotowe, gdy każde wymaganie z `projekt.txt` ma swój rozdział.
+
+Krok szósty: próba na laptopie od zera.
+
+O czasie: kod pisze agent, więc kroki od pierwszego do czwartego to jedna albo dwie sesje pracy, a sprawozdanie i slajdy kolejna. Najwięcej czasu zajmie nam co innego: uruchomienie i sprawdzenie, czy działa, przeczytanie kodu tak, żeby umieć go obronić, i poprawki w sprawozdaniu. Ryzyko jest jedno: połączenie Sparka z Kafką może wymagać kilku podejść, zanim wersje pakietów się zgrają.
+
+## 6. Konta i narzędzia
 
 - GitHub: repozytorium gotowe, Jakub zaproszony.
 - Docker Desktop: jest na komputerze; na laptopie i u Jakuba trzeba go zainstalować. Nic więcej: Java, Spark i Kafka siedzą w kontenerach.
 - Konta Spark nie ma: Spark to biblioteka. Databricks, Azure i Colab nie są potrzebne.
 - Edytor: VS Code (wymaganie wymienia PyCharm, ale to zwykły projekt Pythona, otwiera go każde IDE).
 
-## 6. Oddanie
+## 7. Oddanie
 
 - Obrona na zajęciach za tydzień; oddajemy sprawozdanie i link do repozytorium w Moodle (link w [projekt.txt](projekt.txt)).
