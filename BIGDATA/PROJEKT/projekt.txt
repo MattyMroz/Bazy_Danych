@@ -1,3 +1,29 @@
+NASZ PROJEKT
+============
+Grupa 4 (środa 12:15-14:00): Predykcja awarii maszyn przemysłowych (frezarki)
+Skład: Wójcik Jakub 251248, Mróz Mateusz 251190
+Zbiór danych: AI4I 2020 Predictive Maintenance Dataset (UCI, id 601)
+https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
+Kopia lokalna: data/ai4i2020.csv (10 000 wierszy, 14 kolumn, 339 awarii = 3,39%)
+Typ zadania: system klasyfikujący / predykcji (awaria tak/nie oraz rodzaj awarii: TWF, HDF, PWF, OSF, RNF)
+
+Kurs WIKAMP: https://weeia.edu.p.lodz.pl/course/view.php?id=4910
+Tematy projektów (grupa środa): https://weeia.edu.p.lodz.pl/mod/resource/view.php?id=130678
+Oddanie projektu (grupa środa): https://weeia.edu.p.lodz.pl/mod/assign/view.php?id=130680
+Termin w Moodle: ok. 27.02.2027 (stan na 1.12.2026: zostało 88 dni)
+Prezentacja: Lab 9-10 (dwa ostatnie tygodnie zajęć) albo TEAMS; gotowość zgłaszamy prowadzącemu e-mailem, kolejność według kolejności zgłoszeń.
+Oddajemy: sprawozdanie (zgodnie z opisem niżej) i dostęp do kodu źródłowego.
+
+Strony ze zbiorami danych:
+https://archive.ics.uci.edu/ml/index.php
+https://www.kaggle.com
+http://stat-computing.org/
+
+Źródła informacji:
+https://www.tutorialspoint.com/big_data_tutorials.htm
+https://www.cloudera.com/services-and-support/training.html
+https://developer.ibm.com/hadoop/
+
 Laboratorium - zaliczenie na podstawie wykonania projektu:
 -----------------------------------
 Opis projektu - przedmiot: Big Data:
@@ -9,9 +35,15 @@ lub: inne
 Projekt Big Data zakończony analizą i przetwarzaniem danych oraz ilustrujący zastosowanie poszczególnych elementów Big Data.
 ------------------------------------------------------
 UWAGA: - Projekt musi być opracowany z wykorzystaniem silnika i platformy Apache Spark do przetwarzania danych na dużą skalę (w tym z wykorzystaniem przynajmniej jednej z bibliotek: Spark Streaming i/lub uczenia maszynowego Mllib).
-Zachęcam również do wykorzystania  brokerów Apache Kafla przeznaczonych do rozproszonego przetwarzania strumieni danych oraz z zastosowaniem następujących narzędzi:
+W projekcie należy wykorzystać brokerów Apache Kafka przeznaczonych do rozproszonego przetwarzania strumieni danych która ma współpracować z opracowaną aplikacją back-end i front-end (wykonanie aplikacji backend i frontend może być w dowolnej technologii)
+oraz z zastosowaniem następujących narzędzi:
+- PyCharm - zintegrowanego środowiska programistycznego przeznaczonego do języka Python
+W analizie danych - proszę wykorzystać zestaw narzędzi Jupyter do interaktywnych obliczeń opartych na notatnikach (.ipynb), łączących kod, tekst, dane oraz wizualizacje.
+Dopuszczalne jest wykonanie wstępnej EDA z wykorzystaniem:
 - Google Colab --> platformy hostowana usługa (np. Jupyter Notebook), która nie wymaga żadnej konfiguracji i zapewnia bezpłatny dostęp do zasobów obliczeniowych, w tym procesorów GPU i TPU., Istotne jest również graficzne prezentowanie wyników.
 -  Azure Databricks --> platformy analityki i sztucznej inteligencji oparta na chmurze, zoptymalizowana pod kątem platformy Microsoft Azure, która łączy w sobie możliwości Apache Spark i Delta Lake, zapewniając ujednolicone środowisko współpracy do przetwarzania dużych zbiorów danych, inżynierii danych i uczenia maszynowego,
+Kod projektu, strojenia oraz porównania różnych modeli - proszę przeprowadzić w środowisku PyCharm lub środowisku właściwym do budowy aplikacji w zależności od przyjętej technologii po stronie backend i frontend.
+
 Wymagania:
 -----------
 1) Opis "Celu projektu" - założeń projektowych poczynionych przy wyborze tematu,
@@ -25,9 +57,9 @@ c. opisać proces pozyskiwania danych w postaci strumieni danych (dla odbywając
 a. omówić:
 - procesy porządkowania, przekształcania i modelowania danych w celu zdobycia użytecznych informacji, wypracowania wniosków,
 - wykorzystywane techniki i narzędzia do znajdowania ukrytych dla człowieka (z uwagi na ograniczone możliwości czasowe) prawidłowości w zgromadzonych danych,
-b. opracować wymagane sktypty konieczne do wykonania zadań ekstrakcji, transformacji i ładowania przetworzonych danych do formatów o zdefioniowanej strukturze z użyciem Apache Spark.
+b. opracować wymagane skrypty konieczne do wykonania zadań ekstrakcji, transformacji i ładowania przetworzonych danych do formatów o zdefiniowanej strukturze z użyciem Apache Spark.
 c. omówić proces uczenia maszynowego na klastrze Apache Spark:
-- proces budowy przykładowego moodelu: np.  systemu klasyfikacyjnego, predykcyjnego lub rekomendacyjnego
+- proces budowy przykładowego modelu: np. systemu klasyfikacyjnego, predykcyjnego lub rekomendacyjnego
 4) Podać uwagi i wnioski końcowe w następstwie przeprowadzonej analizy i w jaki sposób mogą być one użyteczne w procesie wspierania procesu decyzyjnego?
 UWAGA:
 -----------------
@@ -36,5 +68,3 @@ Całość opisujemy w sprawozdaniu i dokładamy źródła.
 Zaczynamy oddawać 9, 10 zajęciach laboratoryjnych (dwa ostatnie tygodnie zajęć).
 Oddajemy przed końcem rozpoczęcia sesji (luty 2026) lub na niższą ocenę do końca sesji.
 UWAGA - na ocenę bardzo dobrą projekt musi być oddany przed rozpoczęciem sesji.
-
-system klasyfikujący / predykcji trzeba wybrać
