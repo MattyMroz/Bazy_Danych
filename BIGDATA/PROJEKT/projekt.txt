@@ -5,7 +5,7 @@ Skład: Wójcik Jakub 251248, Mróz Mateusz 251190
 Zbiór danych: AI4I 2020 Predictive Maintenance Dataset (UCI, id 601)
 https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
 Kopia lokalna: data/ai4i2020.csv (10 000 wierszy, 14 kolumn, 339 awarii = 3,39%)
-Typ zadania: system klasyfikujący / predykcji (awaria tak/nie oraz rodzaj awarii: TWF, HDF, PWF, OSF, RNF)
+Typ zadania: system klasyfikujący / predykcji (awaria tak/nie; rodzaj awarii według reguł z opisu zbioru)
 
 Kurs WIKAMP: https://weeia.edu.p.lodz.pl/course/view.php?id=4910
 Tematy projektów (grupa środa): https://weeia.edu.p.lodz.pl/mod/resource/view.php?id=130678

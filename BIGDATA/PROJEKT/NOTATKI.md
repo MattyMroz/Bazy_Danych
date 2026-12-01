@@ -96,6 +96,10 @@ Kolumny po kolei:
 - **OSF, przeciążenie**: awaria, gdy zużycie narzędzia razy moment przekracza 11 000 dla typu L, 12 000 dla M i 13 000 dla H. 98 awarii, wszystkie spełniają regułę.
 - **RNF, awaria losowa**: zdarza się z szansą jedna dziesiąta procenta, niezależnie od czegokolwiek. Tego nie da się przewidzieć.
 
+**Ułożenie w czasie.** Plik nie ma kolumny z czasem, ale wiersze idą po kolei: zużycie narzędzia rośnie z wiersza na wiersz (0, 3, 5, 7, 9 i dalej), a średnia temperatura powietrza w kolejnych tysiącach wierszy wędruje od 297,5 do 302,7 kelwina. Awarie się skupiają: w wierszach od 4000 do 4999 jest 134 awarii, w tym 108 ze 115 przegrzań, a w pozostałych tysiącach od 17 do 29.
+
+**Same reguły jako model.** Trzy reguły (przegrzanie, moc, przeciążenie) zapisane jako zwykłe warunki wyłapują 287 z 339 awarii, czyli 84,7 procent, i nie dają ani jednego fałszywego alarmu. Pozostałe 52 awarie to głównie awarie zużycia narzędzia, losowe i 9 bez rodzaju.
+
 **Anomalie etykiet (do opisu w sprawozdaniu):** 9 awarii bez żadnego rodzaju, 18 wierszy z RNF=1 i `Machine failure`=0 (szum etykiet), 24 wiersze z kilkoma rodzajami naraz.
 
 **Pierwsze obserwacje (wstępna EDA):**
