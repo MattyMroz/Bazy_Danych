@@ -1,7 +1,7 @@
 ---
 kind: session
 status: ready-to-resume
-updated: 2026-12-01T22:21:38Z
+updated: 2026-12-01T23:13:21Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-Bazy-Danych/d250af30-4381-4d1d-ac0a-8b5da2754b0c.jsonl
 ---
 
@@ -59,7 +59,7 @@ Narzędzia jednorazowe poza repo (scratchpad sesji, mogą zniknąć): `.../scrat
 
 ## Stan repo / środowiska
 
-- `Bazy_Danych`: gałąź `docs/session-log-nosql`, przed tym zapisem HEAD `38de20b`, czysto, wypchnięta (bez PR). Ta gałąź niesie też wcześniejszy commit `6c8a8cd` z innej pracy (NoSQL).
+- `Bazy_Danych`: gałąź `docs/session-log-nosql`, czysto, wypchnięta (bez PR); ostatnie commity to ten zapis sesji (pierwszy: `cc71118`). Ta gałąź niesie też wcześniejszy commit `6c8a8cd` z innej pracy (NoSQL).
 - `ai4i-bigdata`: gałąź `feat/first-version`, HEAD `c14fbed`, czysto, wypchnięta, bez PR, `main` ma tylko commit startowy `33e53a4`. Repo nie ma `AGENTS.md`, hooków ani CI.
 - Kopie robocze: brak dodatkowych.
 - Docker: obraz `ai4i-bigdata:latest` (5,3 GB) zbudowany lokalnie; `apache/kafka:4.4.0` pobrany; kontenery zatrzymane (`docker compose down`). Lokalnie są `models/`, `lake/`, `checkpoints/` (ignorowane), więc `docker compose up` ruszy bez ponownego treningu.
