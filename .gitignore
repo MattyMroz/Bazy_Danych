@@ -386,6 +386,8 @@ BIGDATA/Lab4/out/
 # ── Project overrides — ignores that must beat the re-includes above ──────────
 BIGDATA/Lab4/data/
 BIGDATA/Lab4/out/
+BIGDATA/Lab7/ml-latest-small/
+BIGDATA/Lab7/als_model/
 # docs/session-logs/
 # public/uploads/
 
