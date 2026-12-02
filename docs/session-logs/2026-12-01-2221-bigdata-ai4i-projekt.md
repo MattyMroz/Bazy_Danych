@@ -1,7 +1,7 @@
 ---
 kind: session
 status: ready-to-resume
-updated: 2026-12-02T21:45:22Z
+updated: 2026-12-02T22:35:46Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-Bazy-Danych/d250af30-4381-4d1d-ac0a-8b5da2754b0c.jsonl
 ---
 
@@ -56,7 +56,7 @@ Narzędzia jednorazowe poza repo (scratchpad sesji, mogą zniknąć): `.../scrat
 - 2026-12-01: „Może zrobić pierwszą wersję i zrobić to do końca. Zobaczymy, jak to wygląda.”; wykonane.
 - 2026-12-01 (ostatnie): „Zatrzymaj wszystko, rób save session i dokończymy to kiedyś indziej. Wypchnij to wszystko, co nie było możliwe, że ja to sobie też jutro na zajęciach będę patrzył i tutaj działał z tobą, więc zobaczymy, żeby to wszystko też na zajęciach jutro działało.”; wykonane: kontenery zatrzymane, obie gałęzie wypchnięte.
 - 2026-12-02: użytkownik dodał `BIGDATA/PROJEKT/pytania.md` (spodziewane pytania prowadzącego) i `BIGDATA/PROJEKT/odpowiedzi.md` (commity `5add069`, `0232edf`) i powiedział: „On ogólnie będzie pytał od wszystkiego w górę, co nie? Czyli skąd jest dataset, jak wygląda ten dataset, co ten dataset robi, jakie ma zależności, jakie był tam zrobiony model, który ten robi, dlaczego taki model, dlaczego klasyfikacja, dlaczego na przykład nie ten, jakie są rzeczy tam robione i tak dalej. Tezy nikogo nie obchodzą moim zdaniem, lecz decyzje, które podjęliśmy i na jakiej podstawie podjęliśmy decyzje”; skutek: przy następnej pracy rozbudować `odpowiedzi.md` i sprawozdanie o decyzje z uzasadnieniem (zamiast akcentu na tezach), „porządnie, powiedzmy. W miarę”; tym razem tylko informacja: „nie rób tam nic jakoś super do tego”.
-- 2026-12-02: użytkownik szukał wyników na GitHubie na `main` i ich nie znalazł; wszystko leży na gałęziach (`ai4i-bigdata`: `feat/first-version`, `Bazy_Danych`: `docs/session-log-nosql`). Czy scalić na `main`, nie ustalono.
+- 2026-12-02: użytkownik szukał wyników na GitHubie na `main` i ich nie znalazł; wszystko leży na gałęziach (`ai4i-bigdata`: `feat/first-version`, `Bazy_Danych`: `docs/session-log-nosql`). Pytanie „czy przy następnej pracy scalić obie gałęzie na main” zadane 2026-12-02, bez odpowiedzi; bez słowa „scal” nic nie wchodzi na main.
 - Otwarte decyzje (bez odpowiedzi): czy zmienić sposób wyboru progu alarmu (teraz: najwyższa precyzja przy czułości ≥ 80%, daje 38 fałszywych alarmów); czy podpiąć style użytkownika do strony i slajdów („Ja ci zapewnię te style spokojnie”); jak dzielą pracę z Jakubem.
 
 ## Stan repo / środowiska
