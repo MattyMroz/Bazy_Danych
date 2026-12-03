@@ -299,6 +299,10 @@ logs/
 BIGDATA/Lab4/data/
 BIGDATA/Lab4/out/
 
+# Big Data project: clones of the code repository and reference repositories (own git history each)
+BIGDATA/PROJEKT/ai4i-bigdata/
+BIGDATA/PROJEKT/ref/
+
 # ── Re-includes ───────────────────────────────────────────────────────────────
 # Every keeper lives HERE, not next to the rule it escapes — a template pasted
 # into section 8 would otherwise bury negations written above it.
@@ -386,6 +390,8 @@ BIGDATA/Lab4/out/
 # ── Project overrides — ignores that must beat the re-includes above ──────────
 BIGDATA/Lab4/data/
 BIGDATA/Lab4/out/
+BIGDATA/PROJEKT/ai4i-bigdata/
+BIGDATA/PROJEKT/ref/
 BIGDATA/Lab7/ml-latest-small/
 BIGDATA/Lab7/als_model/
 # docs/session-logs/
