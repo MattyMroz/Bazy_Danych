@@ -1,0 +1,6 @@
+Przesłać pliki PowerBI łącznie z danymi pobranymi ze struktury grafowej w tym samym pliku dla każdej z baz danych (jakby danych w bazie danych zbyt dużo to ograniczyć ilość danych)
+https://learn.microsoft.com/pl-pl/power-bi/create-reports/sample-datasets
+
+ForceGraph1449359463895.2.0.2.0.pbiviz ForceGraph1449359463895.2.0.2.0.pbiviz25 września 2026, 21:10
+ForceGraph1449359463895.2.0.2.0.pbix ForceGraph1449359463895.2.0.2.0.pbix25 września 2026, 21:10
+Graph Table SQL Server.txt Graph Table SQL Server.txt30 listopada 2026, 17:18

@@ -1,0 +1,5 @@
+Wyeksportować dane do plików typu json pobrane z wykorzystaniem zapytań do bazy Northwind załączonych w pliku customers.sql z wykorzystaniem składni FOR JSON ...
+Przygotować plik json do postaci akceptowalnej przez mongoimport i wykonać import do bazy northwind do kolekcji cust1 i cust2 kolejnych plików (można skorzystać z notepad++)
+Sprawdzić poprawność danych i policzyć jaka jest całkowita sprzedaż wszystkich towarów.
+
+customers.txt

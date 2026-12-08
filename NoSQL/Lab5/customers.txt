@@ -1,0 +1,25 @@
+-- Wyeksportować dane do plików typu json pobrane z wykorzystaniem zapytań do bazy 
+-- Northwind poniżej z wykorzystaniem składni FOR JSON ...
+-- Przygotować plik json do postaci akceptowalnej przez mongoimport i wykonać import do bazy northwind 
+-- do kolekcji cust1 i cust2 kolejnych plików (można skorzystać z notepad++)
+-- Sprawdzić poprawność danych i policzyć jaka jest całkowita sprzedaż wszystkich towarów w języku T-SQL i w mongodb.
+-- Do rozwiązania dołączyć 2 pliki json oraz plik json z podaniem całkowitej sprzedaży dla każdej z kolekcji.
+
+-- 1. Zapytanie, które zwraca dla danego klienta, informacje o każdym jego zamówieniu i szczegółach zamówienia łącznie z informacją do jakiej kategorii należy zakupiony produkt
+-- z opcją FOR JSON AUTO
+SELECT Customers.CompanyName, Orders.OrderID, Orders.OrderDate, [Order Details].UnitPrice, [Order Details].Quantity, Products.ProductName, Categories.CategoryName
+FROM Customers INNER JOIN
+Orders ON Customers.CustomerID = Orders.CustomerID INNER JOIN
+[Order Details] ON Orders.OrderID = [Order Details].OrderID INNER JOIN
+Products ON [Order Details].ProductID = Products.ProductID INNER JOIN
+Categories ON Products.CategoryID = Categories.CategoryID
+FOR JSON AUTO;
+
+-- 2. z opcją FOR JSON PATH
+SELECT Customers.CompanyName, Orders.OrderID, Orders.OrderDate, [Order Details].UnitPrice, [Order Details].Quantity, Products.ProductName, Categories.CategoryName
+FROM Customers INNER JOIN
+Orders ON Customers.CustomerID = Orders.CustomerID INNER JOIN
+[Order Details] ON Orders.OrderID = [Order Details].OrderID INNER JOIN
+Products ON [Order Details].ProductID = Products.ProductID INNER JOIN
+Categories ON Products.CategoryID = Categories.CategoryID
+FOR JSON PATH;

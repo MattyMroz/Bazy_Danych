@@ -1,0 +1,8 @@
+Zaloguj się ręcznie w oknie Połącz:
+- Nazwa serwera: localhost
+- Uwierzytelnianie: Uwierzytelnianie programu SQL Server
+- Nazwa użytkownika: sa
+- Hasło: praktyka
+- Certyfikat serwera zaufania: zaznacz
+
+Jeśli okno logowania się nie pokaże, wybierz Plik → Połącz z Eksploratorem obiektów.

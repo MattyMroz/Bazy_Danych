@@ -1,0 +1,4 @@
+1. Wykonać tutorial i sprawdzić działanie - przesłać poprawnie działający projekt:
+https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mongo-app?view=aspnetcore-9.0&tabs=visual-studio
+
+

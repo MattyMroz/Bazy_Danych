@@ -1,0 +1,3 @@
+Wykonać tutorial, sprawdzić działanie i przesłać poprawnie działający projekt w .NET.
+
+Mongodb ASP.NET Core.txt

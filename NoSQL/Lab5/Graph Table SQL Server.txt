@@ -1,0 +1,24 @@
+0. Zainstalować PowerBI Desktop i z wykorzystaniem wtyczki Force-Directed Graph do przedstawienia w postaci struktury grafowej - przykładowe dane węzłów i krawędzi. 
+https://appsource.microsoft.com/en-us/product/power-bi-visuals/WA104380764?tab=Overview
+Docelowo we wszystkich przykładach przechowujemy dane w pliku pbix, a nie łączymy się za każdym razem, aby pobrać dane z bazy. 
+
+1. Przesłać jeden plik example1.pbix z Power BI z danymi z bazy Northwind w postaci struktury tabel - Customers, Orders, Order details, Products, Categories)
+oraz jednego zapytania jako osobny zestaw danych.
+SELECT        cu.CompanyName, SUM(od.UnitPrice * od.Quantity) AS Cena, c.CategoryName
+FROM            Customers AS cu INNER JOIN
+                         Orders AS o ON cu.CustomerID = o.CustomerID INNER JOIN
+                         [Order Details] AS od ON o.OrderID = od.OrderID INNER JOIN
+                         Products AS p ON od.ProductID = p.ProductID INNER JOIN
+                         Categories AS c ON p.CategoryID = c.CategoryID
+GROUP BY cu.CompanyName, c.CategoryName
+Na wykresie przedstawiamy w postaci grafu zależność Klienci -> Kategorie. Kategorie, w której kupuje dany klient jakieś produkty. 
+Na krawędzi mamy wielkość sprzedaży bez upustów. Wynik powinien być taki sam w obu przypadkach.
+
+2. Utwórz grafową bazę danych i uruchom kilka zapytań przy użyciu języka T-SQL.
+Struktura i zapytania podana w dokumentacji - 
+https://learn.microsoft.com/en-us/sql/relational-databases/graphs/sql-graph-sample?view=sql-server-ver16
+Przesłać drugi plik example2.pbix z Power BI z wybranymi danymi w postaci struktury grafowej.
+
+3. System rekomendacyjny - baza przykładowa WideWorldImporters 
+- wykonaj wszystkie punkty z dokumentacji na github - przesyłamy przykładowe grafy wykonane na tej bazie danych w pliku example3.pbix.
+https://github.com/microsoft/sql-server-samples/tree/master/samples/demos/sql-graph/recommendation-system
