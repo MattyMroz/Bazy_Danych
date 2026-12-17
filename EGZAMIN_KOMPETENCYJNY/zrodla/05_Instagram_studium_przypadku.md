@@ -7,7 +7,7 @@
 | Czas | 120 min na przygotowanie, potem rozmowa z komisją |
 | Liczba odpowiedzi | 7: po dwie na poziomie podstawowym, sprawdzającym i analitycznym oraz jedna oceniająca, do wyboru z dwóch |
 
-> Historia i liczby pochodzą z publicznych źródeł, oznaczonych numerami w nawiasach i wypisanych na końcu. Miejsca oznaczone słowem „założenie” dodano na potrzeby zadania. Firma Meta nie opisuje publicznie całego dzisiejszego systemu, więc architektura jest uproszczona.
+> Historia i liczby pochodzą z publicznych źródeł, oznaczonych numerami w nawiasach i wypisanych na końcu. Architektura jest uproszczona, a sytuacje z części „Problemy do rozwiązania” są hipotetyczne.
 
 ## Opis przypadku
 
@@ -35,7 +35,7 @@ Tak powstał Instagram. Pojawił się 6 października 2010 roku, tylko na iPhone
 
 Użytkownik zakłada konto, obserwuje innych i dodaje posty ze zdjęciem lub filmem, opisem i hashtagami. Po otwarciu aplikacji widzi **feed**, czyli listę postów od obserwowanych osób i postów poleconych. Może polubić post, skomentować go i napisać wiadomość. W zakładce Explore dostaje treści od osób, których jeszcze nie obserwuje.
 
-Obserwowanie działa w jedną stronę. Dlatego zwykłe konto ma kilkuset obserwujących, a konto gwiazdy ponad sto milionów. Ta różnica jest źródłem wielu problemów technicznych.
+Obserwowanie działa w jedną stronę. Konto może być publiczne albo prywatne. Posty z konta prywatnego widzą tylko osoby, które właściciel zaakceptował.
 
 ### Jak działa system
 
@@ -49,44 +49,50 @@ Obserwowanie działa w jedną stronę. Dlatego zwykłe konto ma kilkuset obserwu
 - **Kolejka zadań i procesy w tle** robią to, na co użytkownik nie musi czekać: rozsyłają post do feedów i wysyłają powiadomienia [3].
 - **Analiza i rekomendacje.** Modele uczenia maszynowego wybierają treści do zakładki Explore. W 2019 roku liczyły 90 milionów predykcji na sekundę [7].
 
-### Trzy rzeczy, które dzieją się po dotknięciu ekranu
+Główne tabele w bazie relacyjnej można przedstawić tak:
 
-**Dodajesz zdjęcie.** Plik trafia do magazynu plików, a jego opis (autor, data, adres pliku) do PostgreSQL. Serwer odkłada do kolejki zadanie „dopisz post do feedów obserwujących” i od razu odpowiada, że post dodano. Resztę robią procesy w tle.
+![Główne tabele i związki między nimi](img/instagram_tabele.svg)
 
-**Otwierasz aplikację.** Serwer pobiera gotową listę postów do feedu. Szczegóły każdego posta bierze z pamięci podręcznej, a gdy ich tam nie ma, z bazy. Same zdjęcia telefon pobiera z najbliższego serwera CDN.
+### Co dzieje się w systemie
 
-**Dotykasz serduszka.** System zapisuje, kto polubił post, i zmienia liczbę polubień. To wygląda na najprostszą operację w całej aplikacji, a potrafiło zatrzymać cały serwis.
+**Dodanie zdjęcia.** Plik trafia do magazynu plików, a jego opis (autor, data, adres pliku) do PostgreSQL. Serwer odkłada do kolejki zadanie „dopisz post do feedów obserwujących” i od razu odpowiada, że post dodano. Resztę robią procesy w tle.
 
-### Problemy
+**Otwarcie aplikacji.** Serwer pobiera gotową listę postów do feedu. Szczegóły każdego posta bierze z pamięci podręcznej, a gdy ich tam nie ma, z bazy. Same zdjęcia telefon pobiera z najbliższego serwera CDN.
 
-1. **Zdjęcie gwiazdy spowalnia cały serwis.** Gdy Justin Bieber dodawał zdjęcie, tysiące osób naraz je otwierały i lubiły. Każde polubienie unieważniało licznik w pamięci podręcznej, a wiele serwerów jednocześnie kazało bazie liczyć polubienia od nowa poleceniem `SELECT COUNT(*)`. Jedno takie liczenie trwało setki milisekund [5]. Mike Krieger znał identyfikator konta Biebera na pamięć, bo tak często widział go przy awariach [9].
-2. **Dane nie mieszczą się na jednym serwerze.** Już w 2011 roku przybywało ponad 25 zdjęć i 90 polubień na sekundę. Zespół postanowił rozdzielić dane na wiele serwerów PostgreSQL. Wtedy zwykły klucz z autonumeracją przestał wystarczać, bo dwa serwery nadałyby ten sam numer dwóm różnym zdjęciom [4].
-3. **Komentarz widać w jednym regionie, a w innym nie.** Po uruchomieniu kilku centrów danych każde miało własną pamięć podręczną. Komentarz dodany w jednym regionie nie odświeżał pamięci w drugim [5].
-4. **Awaria całego centrum danych.** W 2012 roku burza w stanie Wirginia wyłączyła prawie połowę serwerów Instagrama. Mały zespół odbudowywał system przez 36 godzin [5].
-5. **Wolny profil (założenie).** Wyświetlenie 20 najnowszych postów jednego autora trwa kilka sekund, bo baza przegląda całą tabelę postów.
-6. **Raporty obciążają bazę (założenie).** Dział marketingu chce co tydzień dostawać listę najpopularniejszych hashtagów w każdym kraju. Uruchamia zapytanie na tej samej bazie, z której korzysta aplikacja.
+**Polubienie posta.** System zapisuje, kto polubił post, zwiększa liczbę polubień i usuwa starą wartość z pamięci podręcznej. Pod popularnym postem wiele osób robi to w tej samej chwili.
+
+### Problemy do rozwiązania
+
+1. **Powtarzające się dane.** Jeden z zespołów zapisał posty w tabeli, w której każdy wiersz zawiera też nazwę i e-mail autora oraz listę hashtagów. Po zmianie e-maila część wierszy ma stary adres, a część nowy.
+2. **Obciążenie bazy odczytami.** Najpopularniejsze posty i liczby polubień są odczytywane tysiące razy częściej, niż się zmieniają. Baza odpowiada coraz wolniej.
+3. **Niespójna ochrona prywatności.** Każda aplikacja (telefon, przeglądarka, panel obsługi) sama sprawdza, czy wolno pokazać post z konta prywatnego. W jednej z nich pominięto ten warunek.
+4. **Błędy przy wzajemnym obserwowaniu.** Gdy dwie osoby w tej samej chwili zaczynają obserwować się nawzajem, jedna z operacji czasem kończy się błędem bazy danych.
+5. **Kosztowne usuwanie Stories.** Stories są widoczne przez 24 godziny. Jedno nocne polecenie usuwa miliony wygasłych wierszy i spowalnia w tym czasie aplikację.
+6. **Spadek liczby polubień.** Raport pokazuje, że liczba polubień w Polsce zmalała z dnia na dzień o 20%. Dzień wcześniej udostępniono nową wersję aplikacji na Androida.
+7. **Nietrafne rekomendacje.** Nowi użytkownicy rzadko wracają do zakładki Explore, bo nie widzą w niej nic dla siebie.
+8. **Usuwanie kont.** Dane jednego użytkownika są w wielu systemach: w bazie relacyjnej, w Cassandrze, w pamięci podręcznej, w plikach i w danych do analiz. Firma nie ma jednej zasady ich usuwania.
 
 ## Pytania
 
 ### Pytania podstawowe
 
-- **Pytanie 11:** Przedstaw zalety i wady relacyjnej bazy danych na przykładzie Instagrama. Dlaczego obok PostgreSQL działa tam Cassandra?
-- **Pytanie 12:** Wyjaśnij, czym jest relacyjny model danych. Zaproponuj tabele dla użytkowników, postów, obserwowania, polubień i komentarzy. Wskaż klucze i związki.
+- **Pytanie 11:** Na czym polega normalizacja i kiedy w serwisie takim jak Instagram warto od niej świadomie odstąpić?
+- **Pytanie 12:** Jaką rolę pełni pamięć podręczna w systemie o dużej przewadze odczytów nad zapisami? Jakie niesie ryzyko?
 
 ### Pytania sprawdzające
 
-- **Pytanie 21:** Czym różni się indeks grupowany od niegrupowanego? Jaki indeks rozwiąże problem 5 (wolny profil)?
-- **Pytanie 22:** Czym jest transakcja i co oznacza skrót ACID? Pokaż to na przykładzie polubienia zdjęcia.
+- **Pytanie 21:** Jak widoki, procedury składowane i uprawnienia pomagają chronić treści z kont prywatnych?
+- **Pytanie 22:** Czym jest zakleszczenie transakcji? Wyjaśnij, jak powstaje przy wzajemnym obserwowaniu i jak mu zapobiec.
 
 ### Pytania analityczne
 
-- **Pytanie 31:** Wyjaśnij, skąd bierze się problem 1 (zdjęcie gwiazdy). Zaproponuj rozwiązanie w bazie danych i w pamięci podręcznej.
-- **Pytanie 32:** Jak rozłożyć relacyjną bazę Instagrama na wiele serwerów i centrów danych (problemy 2, 3 i 4)? Jakie są alternatywy?
+- **Pytanie 31:** Zaproponuj sposób przechowywania i usuwania treści, które wygasają po 24 godzinach.
+- **Pytanie 32:** Liczba polubień spadła z dnia na dzień o 20%. Jak ustalić, czy to zmiana zachowania użytkowników, czy błąd?
 
 ### Pytania oceniające - do wyboru jedno
 
-- **Pytanie 41:** Feed można przygotować wcześniej, w chwili dodania posta, albo składać dopiero wtedy, gdy użytkownik otwiera aplikację. Oceń oba sposoby i wybierz rozwiązanie dla Instagrama.
-- **Pytanie 42:** Porównaj przygotowanie raportu z problemu 6 w relacyjnej bazie danych i w Apache Spark. Które rozwiązanie wybierzesz i dlaczego?
+- **Pytanie 41:** Oceń rekomendowanie treści na podstawie zachowań podobnych użytkowników oraz na podstawie cech samych treści. Które podejście wybierzesz dla zakładki Explore?
+- **Pytanie 42:** Oceń trzy sposoby realizacji żądania usunięcia konta: usunięcie danych, oznaczenie ich jako usunięte i anonimizację. Który wybierzesz?
 
 ## Źródła
 
@@ -98,4 +104,3 @@ Obserwowanie działa w jedną stronę. Dlatego zwykłe konto ma kilkuset obserwu
 6. Instagram Engineering, „Open-sourcing a 10x reduction in Apache Cassandra tail latency”, 2018: https://instagram-engineering.com/open-sourcing-a-10x-reduction-in-apache-cassandra-tail-latency-d64f86b43589
 7. Meta AI, „Powered by AI: Instagram's Explore recommender system”, 2019: https://ai.meta.com/blog/powered-by-ai-instagrams-explore-recommender-system/
 8. TechCrunch, „Instagram now has 3 billion monthly active users”, 2025: https://techcrunch.com/2025/09/24/instagram-now-has-3-billion-monthly-active-users-will-test-features-to-help-users-control-their-feeds
-9. Wired, „How Instagram Solved Its Justin Bieber Problem”, 2015: https://www.wired.com/2015/11/how-instagram-solved-its-justin-bieber-problem/
